@@ -1,0 +1,53 @@
+name: Build Putnik SR Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Install dependencies and build web bundle
+        env:
+          VITE_API_BASE_URL: ${{ vars.PUTNIK_SERVER_URL || 'https://ais-pre-w65h4w5rvnt52p37ar6pqj-419759593467.europe-west2.run.app' }}
+        run: |
+          npm install --legacy-peer-deps
+          npm run build
+
+      - name: Add Capacitor Android platform and sync
+        run: |
+          npm install --no-save --legacy-peer-deps @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7
+          if [ ! -f capacitor.config.json ]; then npx cap init "Putnik SR" "app.putniksr.corsoserbo" --web-dir dist; fi
+          npx cap add android
+          node -e "const fs=require('fs'),p='android/app/src/main/AndroidManifest.xml';let s=fs.readFileSync(p,'utf8');if(!s.includes('RECORD_AUDIO'))fs.writeFileSync(p,s.replace('<application','<uses-permission android:name=\"android.permission.RECORD_AUDIO\" /><application'))"
+          npx cap sync android
+
+      - name: Build Debug APK
+        working-directory: android
+        run: ./gradlew assembleDebug
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Putnik-SR-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
