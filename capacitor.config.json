@@ -1,0 +1,8 @@
+{
+  "appId": "app.putniksr.corsoserbo",
+  "appName": "Putnik SR",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}

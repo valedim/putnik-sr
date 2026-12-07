@@ -1,0 +1,6 @@
+{
+  "name": "Putnik SR",
+  "description": "Apprendimento della lingua serba dall'italiano con ripetizione spaziata, esercizi misti, ascolto dialoghi e verifica della pronuncia in stile RPG testuale.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
