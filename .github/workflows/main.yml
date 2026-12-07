@@ -15,6 +15,28 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Unpack project zip if folders are missing
+        run: |
+          python3 - << 'EOF'
+          import glob, os, shutil, zipfile
+          if not os.path.exists("src/main.tsx"):
+              for z in glob.glob("*.zip"):
+                  os.makedirs("_unpack", exist_ok=True)
+                  with zipfile.ZipFile(z) as zf:
+                      for m in zf.infolist():
+                          if not m.filename.startswith(".github/") and not m.filename.startswith("/") and ".." not in m.filename:
+                              zf.extract(m, "_unpack")
+                  root = "_unpack"
+                  if not os.path.exists(os.path.join(root, "src/main.tsx")):
+                      for dp, _, fn in os.walk(root):
+                          if dp.endswith(os.sep + "src") and "main.tsx" in fn:
+                              root = os.path.dirname(dp)
+                              break
+                  if os.path.exists(os.path.join(root, "src/main.tsx")):
+                      shutil.copytree(root, ".", dirs_exist_ok=True)
+                  shutil.rmtree("_unpack", ignore_errors=True)
+          EOF
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
